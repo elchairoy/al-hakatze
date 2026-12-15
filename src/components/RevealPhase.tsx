@@ -1,6 +1,14 @@
-import { useEffect } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Lightbulb, AlertTriangle, CheckCircle2, SkipForward } from 'lucide-react';
+import {
+  ArrowLeft,
+  Lightbulb,
+  AlertTriangle,
+  CheckCircle2,
+  SkipForward,
+  Trophy,
+  ChevronDown,
+} from 'lucide-react';
 import type { DailyBoardState, PromptItem, Submission } from '../types/game';
 import { BADGE_META, computeRoundBadges } from '../utils/scoring';
 import { formatHebrewValue } from '../utils/formatHebrew';
@@ -24,11 +32,32 @@ export function RevealPhase({
 }: RevealPhaseProps) {
   const myEntry = board.entries[currentPlayerId];
   const mySub = myEntry?.rounds[roundIndex];
+  const hasAnimatedRun = Boolean(
+    mySub &&
+      mySub.value !== null &&
+      (mySub.status === 'valid' || mySub.status === 'busted')
+  );
 
-  useEffect(() => {
-    if (!mySub) return;
-    if (mySub.status === 'valid' && mySub.points >= 700) {
-      sound.playRevealHigh();
+  const [animDone, setAnimDone] = useState(!hasAnimatedRun);
+  const outcomeSoundPlayedRef = useRef(false);
+
+  const handleEdgeCross = useCallback(() => {
+    if (mySub?.status === 'busted') {
+      sound.playEdgeFall();
+    }
+  }, [mySub?.status]);
+
+  const handleAnimationComplete = useCallback(() => {
+    setAnimDone(true);
+    if (!mySub || outcomeSoundPlayedRef.current) return;
+    outcomeSoundPlayedRef.current = true;
+
+    if (mySub.status === 'valid') {
+      if (mySub.points >= 700) {
+        sound.playRevealHigh();
+      } else {
+        sound.playSafeLanding();
+      }
     } else if (mySub.status === 'busted') {
       sound.playBust();
     }
@@ -48,14 +77,61 @@ export function RevealPhase({
   const isLastRound = roundIndex >= board.totalRounds - 1;
 
   return (
-    <div className="flex flex-1 flex-col justify-between px-4 py-3 max-w-lg mx-auto w-full gap-3 overflow-y-auto">
-      <EdgeMeter
-        prompt={prompt}
-        entries={board.entries}
-        roundIndex={roundIndex}
-      />
+    <div className="flex-1 px-4 py-4 max-w-lg lg:max-w-6xl mx-auto w-full overflow-y-auto">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] lg:gap-6 lg:items-start">
+        {/* Primary Column: Hero Cliff Animation, Continue CTA & Fun Fact */}
+        <div className="flex flex-col gap-3.5 min-w-0">
+          <EdgeMeter
+            prompt={prompt}
+            entries={board.entries}
+            roundIndex={roundIndex}
+            currentPlayerId={currentPlayerId}
+            onEdgeCross={handleEdgeCross}
+            onAnimationComplete={handleAnimationComplete}
+          />
 
-      <div className="space-y-2">
+          <button
+            type="button"
+            onClick={onContinue}
+            className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-cyan-500 to-emerald-500 text-slate-950 font-black text-lg shadow-lg active:scale-[0.98] transition cursor-pointer"
+          >
+            <span>
+              {isLastRound ? 'לטבלת המובילים של היום' : `לסיבוב ${roundIndex + 2}`}
+            </span>
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+
+          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 flex gap-2.5 items-start">
+            <Lightbulb className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-xs sm:text-sm text-amber-100 leading-relaxed">
+              {prompt.funFact}
+            </p>
+          </div>
+
+          <div className="lg:hidden flex items-center justify-center gap-1.5 pt-1 text-xs font-bold text-slate-400">
+            <ChevronDown className="h-4 w-4 animate-bounce" />
+            <span>גללו למטה לדירוג הסיבוב</span>
+          </div>
+        </div>
+
+        {/* Ranking Column: Below on mobile, sticky side panel on laptop/desktop */}
+        <div className="flex flex-col gap-2.5 lg:sticky lg:top-0">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-amber-400" />
+              <h2 className="text-sm font-black text-white">דירוג הסיבוב</h2>
+            </div>
+            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-slate-300">
+              {participantsWithRound.length} שחקנים
+            </span>
+          </div>
+
+          <motion.div
+            initial={hasAnimatedRun ? { opacity: 0, y: 10 } : false}
+            animate={{ opacity: animDone ? 1 : 0, y: animDone ? 0 : 10 }}
+            transition={{ duration: 0.3 }}
+            className="space-y-2 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:pe-1"
+          >
         {participantsWithRound.map((player, idx) => {
           const sub = player.rounds[roundIndex];
           const badges = badgesMap[player.id] ?? [];
@@ -153,24 +229,8 @@ export function RevealPhase({
             </motion.div>
           );
         })}
-      </div>
-
-      <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 flex gap-2.5 items-start">
-        <Lightbulb className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-        <p className="text-xs sm:text-sm text-amber-100 leading-relaxed">
-          {prompt.funFact}
-        </p>
-      </div>
-
-      <div className="pt-1 pb-2 shrink-0">
-        <button
-          type="button"
-          onClick={onContinue}
-          className="w-full min-h-14 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-cyan-500 to-emerald-500 text-slate-950 font-black text-lg shadow-lg active:scale-[0.98] transition"
-        >
-          <span>{isLastRound ? 'לטבלת המובילים של היום' : `לסיבוב ${roundIndex + 2}`}</span>
-          <ArrowLeft className="h-5 w-5" />
-        </button>
+          </motion.div>
+        </div>
       </div>
     </div>
   );

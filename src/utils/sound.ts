@@ -76,6 +76,34 @@ class SoundManager {
     this.playTone(155, 0.3, 'sawtooth', 0.12, 0.14);
   }
 
+  playSafeLanding() {
+    this.playTone(440, 0.11, 'sine', 0.11, 0);
+    this.playTone(587.33, 0.2, 'triangle', 0.12, 0.08);
+  }
+
+  playEdgeFall() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(160, now + 0.38);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.4);
+  }
+
   playRevealHigh() {
     this.playTone(523.25, 0.12, 'triangle', 0.12, 0);
     this.playTone(659.25, 0.12, 'triangle', 0.12, 0.09);
