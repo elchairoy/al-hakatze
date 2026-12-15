@@ -46,4 +46,42 @@ describe('prompt bank', () => {
     expect(day1a).toEqual(day1b);
     expect(day1a).not.toEqual(day2);
   });
+
+  it('cycles through all prompts without repeating across 4 consecutive days or back-to-back across 30 days', () => {
+    const formatUtcDate = (utcMs: number) => {
+      const d = new Date(utcMs);
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(d.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const startMs = Date.UTC(2026, 11, 15);
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    // 4 consecutive days = 28 prompts, all unique
+    const first4DaysIds: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      first4DaysIds.push(...getDailyPrompts(formatUtcDate(startMs + i * dayMs)).map((p) => p.id));
+    }
+    expect(first4DaysIds).toHaveLength(28);
+    expect(new Set(first4DaysIds).size).toBe(28);
+
+    // 30 consecutive days: valid sets, no consecutive-day overlap, full bank covered
+    const allSeen = new Set<string>();
+    let prevIds = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      const prompts = getDailyPrompts(formatUtcDate(startMs + i * dayMs));
+      const ids = prompts.map((p) => p.id);
+      expect(ids).toHaveLength(7);
+      expect(new Set(ids).size).toBe(7);
+      expect(new Set(prompts.map((p) => p.category)).size).toBe(5);
+      for (const id of ids) {
+        expect(prevIds.has(id)).toBe(false);
+        allSeen.add(id);
+      }
+      prevIds = new Set(ids);
+    }
+    expect(allSeen.size).toBe(PROMPTS.length);
+  });
 });

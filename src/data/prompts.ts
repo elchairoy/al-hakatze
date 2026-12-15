@@ -657,11 +657,10 @@ export function getTodayDateKey(date = new Date()): string {
  * Returns sequential day number since 2026-01-01 (e.g. #349).
  */
 export function getDailyDayNumber(dateKey: string): number {
-  const start = new Date('2026-01-01T00:00:00');
-  const current = new Date(`${dateKey}T00:00:00`);
-  const diffDays = Math.floor(
-    (current.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)
-  );
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const startUtc = Date.UTC(2026, 0, 1);
+  const currentUtc = Date.UTC(y, m - 1, d);
+  const diffDays = Math.floor((currentUtc - startUtc) / (1000 * 60 * 60 * 24));
   return Math.max(1, diffDays + 1);
 }
 
@@ -685,42 +684,76 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-/**
- * Deterministically selects 7 prompts for a given YYYY-MM-DD date:
- * 1 from each of the 5 categories + 2 additional distinct prompts from the remaining pool,
- * so every player worldwide gets the exact same 7 questions on that day.
- */
-export function getDailyPrompts(dateKey = getTodayDateKey()): PromptItem[] {
-  const rng = mulberry32(hashString(`al-hakatze-day2-${dateKey}`));
-  const selected: PromptItem[] = [];
-  const selectedIds = new Set<string>();
+const DAILY_ROUND_COUNT = 7;
+const dailyCache = new Map<number, PromptItem[]>();
+const lastUsedDay = new Map<string, number>();
+let computedUpToDay = -1;
 
-  for (const cat of CATEGORIES) {
-    const pool = PROMPTS.filter((p) => p.category === cat);
-    const chosen = pool[Math.floor(rng() * pool.length)];
-    if (chosen) {
+function shuffleInPlace<T>(arr: T[], rng: () => number): T[] {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function pickLeastRecentlyUsed(
+  pool: PromptItem[],
+  rng: () => number
+): PromptItem {
+  let minDay = Infinity;
+  for (const p of pool) {
+    const used = lastUsedDay.get(p.id) ?? -Infinity;
+    if (used < minDay) minDay = used;
+  }
+  const candidates = pool.filter(
+    (p) => (lastUsedDay.get(p.id) ?? -Infinity) === minDay
+  );
+  return candidates[Math.floor(rng() * candidates.length)];
+}
+
+/**
+ * Deterministically computes daily prompt sets up to targetDayIndex using
+ * least-recently-used selection so all 5 categories are covered every day
+ * and prompts never repeat until the entire bank has been cycled through.
+ */
+function ensureComputedUpTo(targetDayIndex: number) {
+  for (let d = computedUpToDay + 1; d <= targetDayIndex; d++) {
+    const rng = mulberry32(hashString(`al-hakatze-lru-v1-${d}`));
+    const selected: PromptItem[] = [];
+    const selectedIds = new Set<string>();
+
+    for (const cat of CATEGORIES) {
+      const pool = PROMPTS.filter((p) => p.category === cat);
+      const chosen = pickLeastRecentlyUsed(pool, rng);
       selected.push(chosen);
       selectedIds.add(chosen.id);
     }
-  }
 
-  // Pick 2 additional distinct prompts from the remaining pool
-  const remaining = PROMPTS.filter((p) => !selectedIds.has(p.id));
-  for (let k = 0; k < 2 && remaining.length > 0; k++) {
-    const idx = Math.floor(rng() * remaining.length);
-    const [extra] = remaining.splice(idx, 1);
-    if (extra) {
-      selected.push(extra);
-      selectedIds.add(extra.id);
+    for (let k = 0; k < DAILY_ROUND_COUNT - CATEGORIES.length; k++) {
+      const remaining = PROMPTS.filter((p) => !selectedIds.has(p.id));
+      const chosen = pickLeastRecentlyUsed(remaining, rng);
+      selected.push(chosen);
+      selectedIds.add(chosen.id);
     }
-  }
 
-  for (let i = selected.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [selected[i], selected[j]] = [selected[j], selected[i]];
+    for (const p of selected) {
+      lastUsedDay.set(p.id, d);
+    }
+    shuffleInPlace(selected, rng);
+    dailyCache.set(d, selected);
+    computedUpToDay = d;
   }
+}
 
-  return selected;
+/**
+ * Deterministically selects 7 prompts for a given YYYY-MM-DD date using LRU
+ * rotation across the full prompt bank.
+ */
+export function getDailyPrompts(dateKey = getTodayDateKey()): PromptItem[] {
+  const dayIndex = getDailyDayNumber(dateKey) - 1;
+  ensureComputedUpTo(dayIndex);
+  return [...dailyCache.get(dayIndex)!];
 }
 
 /** Random 5-prompt selection (kept for backward compatibility/testing). */
