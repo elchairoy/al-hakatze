@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: 'Rubik', 'Heebo', system-ui, -apple-system, sans-serif;
+    background-color: #090d1a;
+    color: #f1f5f9;
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Custom subtle scrollbars for mobile/desktop */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
