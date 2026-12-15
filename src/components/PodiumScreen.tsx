@@ -61,7 +61,7 @@ export function PodiumScreen({
       ? `${window.location.origin}${window.location.pathname}?group=${board.groupCode}`
       : `${window.location.origin}${window.location.pathname}`;
 
-  const whatsappText = `על הקצה #${dayNumber} 🎯🔥\n${
+  const whatsappText = `על הקשקש #${dayNumber} 🎯🔥\n${
     myEntry ? `השגתי ${myEntry.totalScore.toLocaleString()} נקודות!\n${emojiGrid}\n` : ''
   }בואו לשחק את המשחק של היום:\n${shareUrl}`;
 

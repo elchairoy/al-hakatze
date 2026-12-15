@@ -94,7 +94,7 @@ export function HomeScreen({
         </div>
 
         <h1 className="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-b from-white via-slate-100 to-cyan-300 bg-clip-text text-transparent">
-          על הקצה
+          על הקשקש
         </h1>
 
         <p className="mt-2 max-w-xs text-sm text-slate-300 leading-relaxed">
@@ -215,7 +215,7 @@ export function HomeScreen({
               className="w-full max-w-md rounded-3xl bg-slate-900 border border-white/15 p-6 shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-black text-white">איך משחקים על הקצה?</h2>
+                <h2 className="text-xl font-black text-white">איך משחקים על הקשקש?</h2>
                 <button
                   type="button"
                   onClick={() => setShowRules(false)}

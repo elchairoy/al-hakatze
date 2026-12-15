@@ -30,7 +30,7 @@ export function HeaderBar({
       <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-lg font-black tracking-tight bg-gradient-to-l from-cyan-400 via-emerald-300 to-amber-300 bg-clip-text text-transparent">
-            על הקצה
+            על הקשקש
           </span>
           <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-cyan-300 border border-cyan-500/30">
             #{dayNumber}

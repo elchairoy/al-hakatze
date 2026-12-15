@@ -235,7 +235,7 @@ export function EdgeMeter({
     : isMyBusted
       ? '💥 נפלת מהצוק!'
       : isCloseCall
-        ? '🔥 על הקצה!'
+        ? '🔥 על הקשקש!'
         : isMyValid
           ? '✓ בטוח!'
           : null;
