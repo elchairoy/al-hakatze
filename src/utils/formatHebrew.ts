@@ -14,6 +14,13 @@ export function formatHebrewValue(value: number, unit: string): string {
     return `${value} שנים`;
   }
 
+  if (unit === 'ימים') {
+    if (value === 1) return 'יום אחד';
+    if (value === 2) return 'יומיים';
+    if (Number.isInteger(value) && value > 10) return `${value} יום`;
+    return `${value} ימים`;
+  }
+
   if (unit === 'עונות') {
     if (value === 1) return 'עונה אחת';
     if (value === 2) return 'שתי עונות';
