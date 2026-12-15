@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Lightbulb, AlertTriangle, CheckCircle2, SkipForward } from 'lucide-react';
 import type { DailyBoardState, PromptItem, Submission } from '../types/game';
 import { BADGE_META, computeRoundBadges } from '../utils/scoring';
+import { formatHebrewValue } from '../utils/formatHebrew';
 import { sound } from '../utils/sound';
 import { EdgeMeter } from './EdgeMeter';
 
@@ -107,7 +108,7 @@ export function RevealPhase({
                           {sub.matchedName}
                         </span>
                         <span className="text-slate-400">
-                          ({sub.value} {prompt.unit})
+                          ({formatHebrewValue(sub.value!, prompt.unit)})
                         </span>
                       </>
                     ) : isSkipped ? (

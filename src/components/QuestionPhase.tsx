@@ -18,6 +18,7 @@ interface QuestionPhaseProps {
   prompt: PromptItem;
   roundDurationSec: number;
   roundIndex: number;
+  canSkip: boolean;
   onSubmitAnswer: (text: string) => Promise<void> | void;
   onSkip: () => Promise<void> | void;
 }
@@ -26,6 +27,7 @@ export function QuestionPhase({
   prompt,
   roundDurationSec,
   roundIndex,
+  canSkip,
   onSubmitAnswer,
   onSkip,
 }: QuestionPhaseProps) {
@@ -113,7 +115,7 @@ export function QuestionPhase({
   };
 
   const handleSkip = async () => {
-    if (submittedRef.current) return;
+    if (!canSkip || submittedRef.current) return;
     submittedRef.current = true;
     setSubmitting(true);
     sound.playLockIn();
@@ -227,12 +229,12 @@ export function QuestionPhase({
 
             <button
               type="button"
-              disabled={submitting}
+              disabled={!canSkip || submitting}
               onClick={handleSkip}
               className="min-h-14 px-4 flex items-center justify-center gap-1.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 border border-amber-500/40 text-amber-300 font-bold text-sm active:scale-[0.98] transition shrink-0"
             >
               <SkipForward className="h-4 w-4" />
-              דלג (+500)
+              {canSkip ? 'דלג (+500)' : 'דילוג נוצל'}
             </button>
           </div>
         </form>

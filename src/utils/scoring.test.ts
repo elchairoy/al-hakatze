@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeRoundBadges, evaluateAnswer } from './scoring';
+import { formatHebrewValue } from './formatHebrew';
 import type { PromptItem, Submission } from '../types/game';
 
 const BELOW_PROMPT: PromptItem = {
@@ -44,17 +45,26 @@ describe('scoring', () => {
     expect(belowOnAbove.points).toBe(0);
   });
 
-  it('rewards razor-close valid answers and balances far answers (25 to 1000)', () => {
+  it('rewards razor-close valid answers and is forgiving for far answers (50 to 1000)', () => {
     const razorClose = evaluateAnswer(BELOW_PROMPT, { name: 'close', value: 1988 });
     const medium = evaluateAnswer(BELOW_PROMPT, { name: 'mid', value: 1980 });
     const far = evaluateAnswer(BELOW_PROMPT, { name: 'far', value: 1966 });
 
     expect(razorClose.status).toBe('valid');
-    expect(razorClose.points).toBeGreaterThan(800);
+    expect(razorClose.points).toBeGreaterThan(850);
     expect(razorClose.points).toBeLessThanOrEqual(1000);
     expect(medium.points).toBeGreaterThan(far.points);
-    expect(far.points).toBeGreaterThanOrEqual(25);
-    expect(far.points).toBeLessThan(80);
+    expect(far.points).toBeGreaterThanOrEqual(50);
+    expect(far.points).toBeLessThan(120);
+  });
+
+  it('formats Hebrew values and units grammatically', () => {
+    expect(formatHebrewValue(1999, 'שנה')).toBe('שנת 1999');
+    expect(formatHebrewValue(-330, 'שנה')).toBe('330 לפנה״ס');
+    expect(formatHebrewValue(45, 'שנים')).toBe('45 שנה');
+    expect(formatHebrewValue(7.5, 'שנים')).toBe('7.5 שנים');
+    expect(formatHebrewValue(1, 'עונות')).toBe('עונה אחת');
+    expect(formatHebrewValue(2, 'זכיות')).toBe('שתי זכיות');
   });
 
   it('assigns closest and safest badges and ignores busted/skipped', () => {

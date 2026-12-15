@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { PlayerDailyEntry, PromptItem, Submission } from '../types/game';
+import { formatHebrewValue } from '../utils/formatHebrew';
 
 interface EdgeMeterProps {
   prompt: PromptItem;
@@ -8,7 +9,7 @@ interface EdgeMeterProps {
 }
 
 export function EdgeMeter({ prompt, entries, roundIndex }: EdgeMeterProps) {
-  const { minDisplay, maxDisplay, boundaryValue, direction, boundaryLabel } = prompt;
+  const { minDisplay, maxDisplay, boundaryValue, direction, boundaryLabel, unit } = prompt;
   const span = Math.max(maxDisplay - minDisplay, 1);
 
   const toPercent = (val: number) => {
@@ -39,7 +40,9 @@ export function EdgeMeter({ prompt, entries, roundIndex }: EdgeMeterProps) {
     <div className="rounded-3xl bg-slate-900/90 border border-white/15 p-4 shadow-xl">
       <div className="flex items-center justify-between text-xs font-bold mb-3">
         <span className="text-slate-400">מד הקצה (תוצאות היום)</span>
-        <span className="text-rose-400">קו הגבול: {boundaryLabel}</span>
+        <span className="text-rose-400">
+          קו הגבול: {boundaryLabel} ({formatHebrewValue(boundaryValue, unit)})
+        </span>
       </div>
 
       <div dir="ltr" className="relative pt-10 pb-6 px-2">

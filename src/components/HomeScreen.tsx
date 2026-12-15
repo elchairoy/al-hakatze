@@ -241,7 +241,7 @@ export function HomeScreen({
                 <div className="flex gap-3 items-start rounded-2xl bg-white/5 p-3">
                   <Flame className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
                   <p>
-                    <strong className="text-white">ניקוד, דילוג ופסילה:</strong> חציתם את הגבול? <span className="text-rose-400 font-bold">0 נקודות.</span> נשארתם בצד הבטוח? 25–1,000 נקודות! לא בטוחים? אפשר לדלג ולקבל <span className="text-amber-300 font-bold">500 נקודות בטוחות!</span>
+                    <strong className="text-white">ניקוד, דילוג ופסילה:</strong> חציתם את הגבול? <span className="text-rose-400 font-bold">0 נקודות.</span> נשארתם בצד הבטוח? 50–1,000 נקודות! לא בטוחים? אפשר לדלג פעם אחת בלבד במשחק ולקבל <span className="text-amber-300 font-bold">500 נקודות בטוחות!</span>
                   </p>
                 </div>
               </div>

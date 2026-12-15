@@ -123,6 +123,12 @@ export function App() {
   };
 
   const currentPrompt = board ? PROMPT_MAP[board.promptIds[roundIndex]] : null;
+  const hasUsedSkip = Boolean(
+    board &&
+      Object.values(board.entries[clientId]?.rounds ?? {}).some(
+        (r) => r.status === 'skipped'
+      )
+  );
 
   return (
     <div className="h-[100dvh] w-full flex flex-col bg-[#090d1a] bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.12),_transparent_55%)] text-slate-100 overflow-hidden">
@@ -161,6 +167,7 @@ export function App() {
             roundIndex={roundIndex}
             onSubmitAnswer={handleSubmitAnswer}
             onSkip={handleSkipRound}
+            canSkip={!hasUsedSkip}
           />
         ) : phase === 'reveal' && currentPrompt ? (
           <RevealPhase

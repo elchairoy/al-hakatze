@@ -61,12 +61,12 @@ export function evaluateAnswer(
   const rawRatio = 1 - distance / safeSpan;
   const closenessRatio = Math.max(0, Math.min(1, rawRatio));
 
-  // Balanced non-linear power curve (25..1000)
-  const points = Math.round(25 + 975 * Math.pow(closenessRatio, 2.7));
+  // Gentle-to-fair non-linear power curve (50..1000)
+  const points = Math.round(50 + 950 * Math.pow(closenessRatio, 1.85));
 
   return {
     status: 'valid',
-    points: Math.max(25, Math.min(1000, points)),
+    points: Math.max(50, Math.min(1000, points)),
     distanceFromBoundary: distance,
     closenessRatio,
   };

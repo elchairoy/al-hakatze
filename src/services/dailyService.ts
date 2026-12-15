@@ -232,6 +232,11 @@ export async function submitDailyAnswer(
 
     let sub: Submission;
     if (skipped) {
+      const alreadySkipped = Object.values(entry.rounds).some(
+        (r) => r.status === 'skipped'
+      );
+      if (alreadySkipped) return board;
+
       sub = {
         playerId,
         rawText: 'דילוג',
