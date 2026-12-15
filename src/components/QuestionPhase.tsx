@@ -234,7 +234,7 @@ export function QuestionPhase({
               className="min-h-14 px-4 flex items-center justify-center gap-1.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 border border-amber-500/40 text-amber-300 font-bold text-sm active:scale-[0.98] transition shrink-0"
             >
               <SkipForward className="h-4 w-4" />
-              {canSkip ? 'דלג (+500)' : 'דילוג נוצל'}
+              {canSkip ? 'דלג (+200)' : 'דילוג נוצל'}
             </button>
           </div>
         </form>

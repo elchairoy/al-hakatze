@@ -105,7 +105,7 @@ describe('scoring', () => {
         matchedName: null,
         value: null,
         status: 'skipped',
-        points: 500,
+        points: 200,
         distanceFromBoundary: null,
         submittedAt: 4,
       },

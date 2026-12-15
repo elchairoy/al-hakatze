@@ -15,7 +15,7 @@ import { matchEntity } from '../utils/hebrewMatch';
 import { evaluateAnswer } from '../utils/scoring';
 import { resolveAnswerFromWikidata } from './wikidataService';
 
-const ROUND_DURATION_SEC = 45;
+const ROUND_DURATION_SEC = 60;
 const TOTAL_ROUNDS = 7;
 const GROUP_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -243,7 +243,7 @@ export async function submitDailyAnswer(
         matchedName: null,
         value: null,
         status: 'skipped',
-        points: 500,
+        points: 200,
         distanceFromBoundary: null,
         submittedAt: Date.now(),
       };

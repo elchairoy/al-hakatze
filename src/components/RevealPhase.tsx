@@ -113,7 +113,7 @@ export function RevealPhase({
                       </>
                     ) : isSkipped ? (
                       <span className="text-amber-300 font-semibold">
-                        דילג על השאלה (חצי ניקוד)
+                        דילג על השאלה
                       </span>
                     ) : (
                       <span className="text-rose-300">
@@ -135,7 +135,7 @@ export function RevealPhase({
                 ) : isSkipped ? (
                   <div className="flex items-center gap-1 text-amber-300 font-black text-base">
                     <SkipForward className="h-4 w-4" />
-                    <span>+500</span>
+                    <span>+{sub.points}</span>
                   </div>
                 ) : (
                   <div className="flex flex-col items-end">

@@ -691,7 +691,7 @@ function mulberry32(seed: number): () => number {
  * so every player worldwide gets the exact same 7 questions on that day.
  */
 export function getDailyPrompts(dateKey = getTodayDateKey()): PromptItem[] {
-  const rng = mulberry32(hashString(`al-hakatze-${dateKey}`));
+  const rng = mulberry32(hashString(`al-hakatze-day2-${dateKey}`));
   const selected: PromptItem[] = [];
   const selectedIds = new Set<string>();
 
