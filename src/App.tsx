@@ -8,11 +8,12 @@ import {
   addDemoDailyFriends,
   getOrCreateClientId,
   getStoredProfile,
+  ROUND_DURATION_SEC,
   startOrResumeDailyRun,
   submitDailyAnswer,
   subscribeDailyBoard,
 } from './services/dailyService';
-import type { DailyBoardState, LocalPlayPhase } from './types/game';
+import type { DailyBoardState, EntityOption, LocalPlayPhase } from './types/game';
 import { sound } from './utils/sound';
 import { HeaderBar } from './components/HeaderBar';
 import { HomeScreen } from './components/HomeScreen';
@@ -73,24 +74,33 @@ export function App() {
     );
     setBoard(updatedBoard);
     const myEntry = updatedBoard.entries[clientId];
-    const completed = myEntry ? Object.keys(myEntry.rounds).length : 0;
-    if (completed >= updatedBoard.totalRounds) {
+    let nextRound = -1;
+    for (let i = 0; i < updatedBoard.totalRounds; i++) {
+      if (!myEntry?.rounds[i]) {
+        nextRound = i;
+        break;
+      }
+    }
+    if (nextRound === -1) {
       setPhase('leaderboard');
       return;
     }
-    setRoundIndex(completed);
+    setRoundIndex(nextRound);
     setPhase('question');
   };
 
   const handleSubmitAnswer = useCallback(
-    async (text: string) => {
+    async (text: string, resolvedEntity?: EntityOption | null) => {
       if (!board) return;
       const updated = await submitDailyAnswer(
         dateKey,
         groupCode,
         clientId,
         roundIndex,
-        text
+        text,
+        false,
+        board.promptIds[roundIndex],
+        resolvedEntity
       );
       setBoard(updated);
       setPhase('reveal');
@@ -98,19 +108,29 @@ export function App() {
     [board, dateKey, groupCode, clientId, roundIndex]
   );
 
+  const hasUsedSkip = Boolean(
+    board &&
+      Object.values(board.entries[clientId]?.rounds ?? {}).some(
+        (r) => r.status === 'skipped'
+      )
+  );
+
   const handleSkipRound = useCallback(async () => {
-    if (!board) return;
+    if (!board || hasUsedSkip) return;
     const updated = await submitDailyAnswer(
       dateKey,
       groupCode,
       clientId,
       roundIndex,
       '',
-      true
+      true,
+      board.promptIds[roundIndex]
     );
     setBoard(updated);
-    setPhase('reveal');
-  }, [board, dateKey, groupCode, clientId, roundIndex]);
+    if (updated.entries[clientId]?.rounds[roundIndex]) {
+      setPhase('reveal');
+    }
+  }, [board, hasUsedSkip, dateKey, groupCode, clientId, roundIndex]);
 
   const handleContinueFromReveal = () => {
     if (!board) return;
@@ -123,12 +143,6 @@ export function App() {
   };
 
   const currentPrompt = board ? PROMPT_MAP[board.promptIds[roundIndex]] : null;
-  const hasUsedSkip = Boolean(
-    board &&
-      Object.values(board.entries[clientId]?.rounds ?? {}).some(
-        (r) => r.status === 'skipped'
-      )
-  );
 
   return (
     <div className="h-[100dvh] w-full flex flex-col bg-[#090d1a] bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.12),_transparent_55%)] text-slate-100 overflow-hidden">
@@ -163,7 +177,7 @@ export function App() {
           <QuestionPhase
             key={`${board.dateKey}-${roundIndex}`}
             prompt={currentPrompt}
-            roundDurationSec={board.roundDurationSec}
+            roundDurationSec={ROUND_DURATION_SEC}
             roundIndex={roundIndex}
             onSubmitAnswer={handleSubmitAnswer}
             onSkip={handleSkipRound}

@@ -19,7 +19,7 @@ interface QuestionPhaseProps {
   roundDurationSec: number;
   roundIndex: number;
   canSkip: boolean;
-  onSubmitAnswer: (text: string) => Promise<void> | void;
+  onSubmitAnswer: (text: string, resolvedEntity?: EntityOption | null) => Promise<void> | void;
   onSkip: () => Promise<void> | void;
 }
 
@@ -38,6 +38,11 @@ export function QuestionPhase({
   const [wikiMatch, setWikiMatch] = useState<EntityOption | null>(null);
   const submittedRef = useRef(false);
   const lastTickSecRef = useRef<number | null>(null);
+  const onSubmitAnswerRef = useRef(onSubmitAnswer);
+
+  useEffect(() => {
+    onSubmitAnswerRef.current = onSubmitAnswer;
+  }, [onSubmitAnswer]);
 
   useEffect(() => {
     submittedRef.current = false;
@@ -62,12 +67,12 @@ export function QuestionPhase({
         submittedRef.current = true;
         setSubmitting(true);
         // Time expired without locking in a valid category entity -> timeout (0 pts)
-        onSubmitAnswer('');
+        onSubmitAnswerRef.current('', null);
       }
     }, 200);
 
     return () => clearInterval(interval);
-  }, [roundIndex, roundDurationSec, onSubmitAnswer]);
+  }, [roundIndex, roundDurationSec]);
 
   const trimmed = text.trim();
 
@@ -111,7 +116,7 @@ export function QuestionPhase({
     submittedRef.current = true;
     setSubmitting(true);
     sound.playLockIn();
-    await onSubmitAnswer(recognizedEntity.name);
+    await onSubmitAnswer(recognizedEntity.name, recognizedEntity);
   };
 
   const handleSkip = async () => {

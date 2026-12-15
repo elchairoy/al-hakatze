@@ -15,7 +15,7 @@ import { matchEntity } from '../utils/hebrewMatch';
 import { evaluateAnswer } from '../utils/scoring';
 import { resolveAnswerFromWikidata } from './wikidataService';
 
-const ROUND_DURATION_SEC = 60;
+export const ROUND_DURATION_SEC = 60;
 const TOTAL_ROUNDS = 7;
 const GROUP_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -211,18 +211,25 @@ export async function submitDailyAnswer(
   playerId: string,
   roundIndex: number,
   rawText: string,
-  skipped = false
+  skipped = false,
+  promptId?: string,
+  preResolvedEntity?: EntityOption | null
 ): Promise<DailyBoardState> {
   const groupCode = (rawGroupCode || 'GLOBAL').trim().toUpperCase();
-  const promptIds = getDailyPrompts(dateKey).map((p) => p.id);
-  const prompt = PROMPT_MAP[promptIds[roundIndex]];
+  const prompt = promptId
+    ? PROMPT_MAP[promptId]
+    : PROMPT_MAP[getDailyPrompts(dateKey)[roundIndex]?.id ?? ''];
 
-  // Resolve entity (local fast bank first, then live Wikidata fallback) BEFORE any transaction
+  // Resolve entity (use pre-resolved if provided, else local fast bank then live Wikidata fallback) BEFORE any transaction
   let resolvedEntity: EntityOption | null = null;
-  if (!skipped && prompt && rawText.trim()) {
-    resolvedEntity = matchEntity(rawText, prompt.entities);
-    if (!resolvedEntity && prompt.wikidata) {
-      resolvedEntity = await resolveAnswerFromWikidata(rawText, prompt.wikidata);
+  if (!skipped) {
+    if (preResolvedEntity) {
+      resolvedEntity = preResolvedEntity;
+    } else if (prompt && rawText.trim()) {
+      resolvedEntity = matchEntity(rawText, prompt.entities);
+      if (!resolvedEntity && prompt.wikidata) {
+        resolvedEntity = await resolveAnswerFromWikidata(rawText, prompt.wikidata);
+      }
     }
   }
 
@@ -249,8 +256,13 @@ export async function submitDailyAnswer(
       };
     } else {
       const boardPrompt = PROMPT_MAP[board.promptIds[roundIndex]];
+      const finalEntity =
+        resolvedEntity ??
+        (boardPrompt && rawText.trim()
+          ? matchEntity(rawText, boardPrompt.entities)
+          : null);
       const evalRes = boardPrompt
-        ? evaluateAnswer(boardPrompt, resolvedEntity)
+        ? evaluateAnswer(boardPrompt, finalEntity)
         : {
             status: 'unknown' as const,
             points: 0,
@@ -261,8 +273,8 @@ export async function submitDailyAnswer(
       sub = {
         playerId,
         rawText: rawText.trim(),
-        matchedName: resolvedEntity?.name ?? null,
-        value: resolvedEntity?.value ?? null,
+        matchedName: finalEntity?.name ?? null,
+        value: finalEntity?.value ?? null,
         status: evalRes.status,
         points: evalRes.points,
         distanceFromBoundary: evalRes.distanceFromBoundary,
